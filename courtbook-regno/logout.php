@@ -1,7 +1,7 @@
 <?php
 /*
  * Full Name: Nur Izzatul Syifa Binti Amran
- * Student Reg. Number: [Your Registration Number]
+ * Student Reg. Number: [18DIT25F1153]
  * Class: [Your Class]
  * Track & Group: [Your Track & Group]
  * Course: DFP40443 - Full Stack Web Development
