@@ -19,7 +19,10 @@ $courts = require __DIR__ . '/data/courts.php';
 $errors = [];
 $totalFee = null;
 
-$courtId = '';
+$courtId = isset($_COOKIE['preferred_court'])
+    && isset($courts[$_COOKIE['preferred_court']])
+    ? $_COOKIE['preferred_court']
+    : '';
 $bookingDate = '';
 $startTime = '';
 $hours = '';
@@ -70,6 +73,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $startTime,
                 (int) $validHours
             );
+
+            // Initialize cart
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Add booking to cart
+if (isset($_POST['addToCart'])) {
+
+    $_SESSION['cart'][] = [
+        'courtId' => $courtId,
+        'courtName' => $courts[$courtId]['name'],
+        'date' => $bookingDate,
+        'startTime' => $startTime,
+        'hours' => (int) $validHours,
+        'fee' => $totalFee
+    ];
+
+    // Save preferred court cookie for 30 days
+    setcookie('preferred_court', $courtId, [
+        'expires' => time() + (30 * 24 * 60 * 60),
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
+    header('Location: cart.php');
+    exit;
+}
 
         } catch (InvalidArgumentException $e) {
 
@@ -164,6 +196,13 @@ require_once __DIR__ . '/includes/header.php';
             <button type="submit" class="btn btn-primary">
                 Calculate Fee
             </button>
+
+            <button type="submit"
+        name="addToCart"
+        value="1"
+        class="btn btn-success">
+    Add to Cart
+</button>
         </div>
 
     </form>
